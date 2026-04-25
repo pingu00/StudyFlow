@@ -44,7 +44,6 @@ fun HomeScreen(
         topBar = {
             TopAppBar(
                 title = { Text("StudyFlow") }
-
             )
         },
         floatingActionButton = {
@@ -86,7 +85,8 @@ fun HomeScreen(
                     items(tasks) { task ->
                         TaskCard(
                             task = task,
-                            onCheckedChange = { viewModel.toggleTaskCompletion(task) }
+                            onCheckedChange = { viewModel.toggleTaskCompletion(task) },
+                            onDeleteClick = {viewModel.deleteTask(task)}
                         )
                     }
                 }
