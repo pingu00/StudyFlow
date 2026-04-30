@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,6 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.phil.studyflow.model.TaskPriority
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Icon
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,10 +42,28 @@ fun AddEditTaskScreen(
     var priority by remember { mutableStateOf(TaskPriority.MEDIUM) }
     var expanded by remember { mutableStateOf(false) }
 
+    var titleError by remember { mutableStateOf(false) }
+    var courseError by remember { mutableStateOf(false) }
+    var dueDateError by remember { mutableStateOf(false) }
+
+    val isFormValid =
+        title.isNotBlank() &&
+                courseName.isNotBlank() &&
+                dueDate.isNotBlank() &&
+                isValidDueDate(dueDate.trim())
+
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Add Task") }
+                title = { Text("Add Task") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
             )
         }
     ) { padding ->
@@ -54,23 +77,44 @@ fun AddEditTaskScreen(
         ) {
             OutlinedTextField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = {
+                    title = it
+                    titleError = false
+                },
                 label = { Text("Title") },
+                isError = titleError,
+                supportingText = {
+                    if (titleError) Text("Title is required")
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = courseName,
-                onValueChange = { courseName = it },
+                onValueChange = {
+                    courseName = it
+                    courseError = false
+                },
                 label = { Text("Course Name") },
+                isError = courseError,
+                supportingText = {
+                    if (courseError) Text("Course name is required")
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = dueDate,
-                onValueChange = { dueDate = it },
+                onValueChange = {
+                    dueDate = it
+                    dueDateError = false
+                },
                 label = { Text("Due Date") },
                 placeholder = { Text("e.g. Apr 25") },
+                isError = dueDateError,
+                supportingText = {
+                    if (dueDateError) Text("Enter date like Apr 25")
+                },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -109,8 +153,17 @@ fun AddEditTaskScreen(
 
             Button(
                 onClick = {
-                    if (title.isNotBlank() && courseName.isNotBlank() && dueDate.isNotBlank()) {
-                        onSaveClick(title, courseName, dueDate, priority)
+                    titleError = title.isBlank()
+                    courseError = courseName.isBlank()
+                    dueDateError = dueDate.isBlank() || !isValidDueDate(dueDate.trim())
+
+                    if (!titleError && !courseError && !dueDateError) {
+                        onSaveClick(
+                            title.trim(),
+                            courseName.trim(),
+                            dueDate.trim(),
+                            priority
+                        )
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
@@ -119,4 +172,9 @@ fun AddEditTaskScreen(
             }
         }
     }
+}
+
+private fun isValidDueDate(input: String): Boolean {
+    val regex = Regex("^[A-Z][a-z]{2} \\d{1,2}$")
+    return regex.matches(input)
 }
