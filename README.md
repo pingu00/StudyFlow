@@ -1,8 +1,18 @@
 # StudyFlow
 
-**StudyFlow** is a clean Android study planner app built to help students manage tasks, deadlines, and completion status in a simple and organized way.
+**StudyFlow** is an Android study planner app designed to help students manage study tasks and completion status in a simple and organized way.
 
-It was built as a portfolio project to demonstrate modern Android development using **Kotlin**, **Jetpack Compose**, **MVVM**, and **Room**.
+This project was built as a portfolio project to strengthen modern Android development skills using **Kotlin**, **Jetpack Compose**, **MVVM**, **Room**, and **StateFlow**.
+
+> **Status:** Work in progress / MVP stage  
+> Core task management, filtering, summary counts, and local persistence are implemented. UI refinement and additional features are planned.
+
+---
+
+## Overview
+
+StudyFlow focuses on building a maintainable Android app with reactive UI updates and local data handling.  
+The project is intended to demonstrate practical experience with Android architecture, state management, and offline-first functionality.
 
 ---
 
@@ -34,12 +44,14 @@ It was built as a portfolio project to demonstrate modern Android development us
 
 ## Architecture
 
-StudyFlow follows the **MVVM** pattern for clean separation of concerns.
+StudyFlow follows the **MVVM** pattern for clean separation of concerns and maintainable code structure.
 
-### Flow
+### Data Flow
+
 UI → ViewModel → Repository → DAO → Room Database
 
 ### Layers
+
 - **UI**: Compose screens and reusable components
 - **ViewModel**: manages UI state and user actions
 - **Repository**: abstracts data access
